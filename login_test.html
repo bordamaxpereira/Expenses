@@ -1,50 +1,31 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Daniel &amp; Akina — Login TEST</title><style> *{box-sizing:border-box}body{margin:0;background:#101827;color:#eef2ff;font:16px system-ui;min-height:100vh;display:grid;place-items:center;padding:20px}main{width:100%;max-width:420px;background:#1e293b;border:1px solid #334155;border-radius:22px;padding:28px;text-align:center}h1{font-size:26px;margin:12px 0}p{color:#b9c6d8;line-height:1.5}small{color:#94a3b8}#google{display:flex;justify-content:center;margin:24px 0}button{padding:12px 20px;border:0;border-radius:8px;background:#5eead4;color:#102a30;font-weight:bold;cursor:pointer}#profile{overflow-wrap:anywhere} [hidden]{display:none!important}</style></head><body><main><small>V4.6.4 · AUTHENTICATION TEST</small><h1>Daniel &amp; Akina</h1><p>Shared &amp; Personal Finances</p><p id="status" role="status">Loading Google Sign-In…</p><div id="google"></div><section id="profile" hidden><h2 id="name"></h2><p id="email"></p><button id="logout">Sign out</button></section><p><small>Test only. Server credential verification; no financial access or application session.</small></p></main><script>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Daniel &amp; Akina — Login TEST</title><style>
+*{box-sizing:border-box}body{margin:0;background:#101827;color:#eef2ff;font:16px system-ui;min-height:100vh;display:grid;place-items:center;padding:20px}main{width:100%;max-width:420px;background:#1e293b;border:1px solid #334155;border-radius:22px;padding:28px;text-align:center}h1{font-size:26px;margin:12px 0}p{color:#b9c6d8;line-height:1.5}small{color:#94a3b8}#google{display:flex;justify-content:center;margin:24px 0}button{padding:12px 20px;border:0;border-radius:8px;background:#5eead4;color:#102a30;font-weight:bold;cursor:pointer}#profile{overflow-wrap:anywhere}[hidden]{display:none!important}#permissions{text-align:left;font-size:14px;line-height:1.7;padding:12px;background:#101827;border-radius:8px;white-space:pre-line}
+</style></head><body><main><small>V4.6.8 · AUTHENTICATION &amp; PERMISSIONS TEST</small><h1>Daniel &amp; Akina</h1><p>Shared &amp; Personal Finances</p><p id="status" role="status">Loading Google Sign-In…</p><div id="google"></div><section id="profile" hidden><h2 id="name"></h2><p id="permissions" hidden></p><button id="logout">Sign out</button></section><p><small>Test only. Server credential and permission verification; no financial access or application session.</small></p></main><script>
 const clientId='771353605667-8gfokre2o5p8h0nm6jrjo3psvh3npvc2.apps.googleusercontent.com';
-const el=id=>document.getElementById(id);
 const endpoint='https://script.google.com/macros/s/AKfycbzw82LeTipKBRqNVO2PiYQ46GO0suXtzviGUwy10qnyIS1Zy4_yuSrzhekzbJO6R8k7QQ/exec';
+const el=id=>document.getElementById(id);
 let busy=false;
-async function receive(response) {
-  if (busy) return;
-  busy = true;
-  el('google').hidden = true;
-  el('profile').hidden = true;
-  el('status').textContent = 'Verifying credential on server…';
-  try {
-    if (!response || typeof response.credential !== 'string' || !response.credential) {
-      el('status').textContent = 'Diagnostic: NO_CREDENTIAL_FROM_GOOGLE';
-      return;
-    }
-    const r = await fetch(endpoint, {
-      method: 'POST',
-      body: new URLSearchParams({credential: response.credential}),
-      credentials: 'omit', redirect: 'follow', cache: 'no-store'
-    });
-    if (!r.ok) {
-      el('status').textContent = 'Diagnostic: SERVER_HTTP_' + r.status;
-      return;
-    }
-    const data = await r.json();
-    if (!data || data.mode !== 'TEST' || data.version !== '4.6.4') {
-      el('status').textContent = 'Diagnostic: UNEXPECTED_SERVER_VERSION';
-      return;
-    }
-    if (data.verified !== true || data.diagnostic !== 'VERIFIED') {
-      const code = typeof data.diagnostic === 'string' && /^[A-Z0-9_]{1,64}$/.test(data.diagnostic)
-        ? data.diagnostic : 'UNKNOWN';
-      el('status').textContent = 'Verification failed. Diagnostic: ' + code;
-      return;
-    }
-    el('name').textContent = 'Credential verified';
-    el('email').textContent = '';
-    el('status').textContent = 'Server verification successful — VERIFIED (TEST only).';
-    el('profile').hidden = false;
-  } catch (_) {
-    el('status').textContent = 'Diagnostic: SERVER_RESPONSE_UNREADABLE. Check deployment or browser connection.';
-  } finally {
-    busy = false;
-    el('google').hidden = !el('profile').hidden;
-  }
+const fields=[['sharedRead','Shared finances — Read'],['sharedWrite','Shared finances — Write'],['danielRead','Daniel personal — Read'],['danielWrite','Daniel personal — Write'],['akinaRead','Akina personal — Read'],['akinaWrite','Akina personal — Write']];
+async function receive(response){
+ if(busy)return;busy=true;el('google').hidden=true;el('profile').hidden=true;el('permissions').hidden=true;el('permissions').textContent='';el('name').textContent='';el('status').textContent='Verifying credential on server…';
+ try{
+  if(!response||typeof response.credential!=='string'||!response.credential){el('status').textContent='Diagnostic: NO_CREDENTIAL_FROM_GOOGLE';return;}
+  const r=await fetch(endpoint,{method:'POST',body:new URLSearchParams({credential:response.credential}),credentials:'omit',redirect:'follow',cache:'no-store'});
+  if(!r.ok){el('status').textContent='Diagnostic: SERVER_HTTP_'+r.status;return;}
+  const data=await r.json();
+  if(!data||data.mode!=='TEST'||data.version!=='4.6.8'){el('status').textContent='Diagnostic: UNEXPECTED_SERVER_VERSION';return;}
+  const code=typeof data.diagnostic==='string'&&/^[A-Z0-9_]{1,64}$/.test(data.diagnostic)?data.diagnostic:'UNKNOWN';
+  if(data.verified!==true){el('status').textContent='Verification failed. Diagnostic: '+code;return;}
+  if(data.authorized!==true){el('status').textContent='Google identity verified — access denied. Diagnostic: '+code;el('name').textContent='Not authorized';el('profile').hidden=false;return;}
+  const p=data.permissions;
+  if(code!=='VERIFIED'||!['Daniel','Akina','Admin'].includes(data.role)||!p||p.role!==data.role||p.authorized!==true||!fields.every(([k])=>typeof p[k]==='boolean')){el('status').textContent='Diagnostic: UNEXPECTED_PERMISSION_RESPONSE';return;}
+  el('name').textContent='Role: '+data.role;
+  el('permissions').textContent=fields.map(([k,label])=>label+': '+(p[k]?'Allowed':'Denied')).join('\n');
+  el('permissions').hidden=false;el('status').textContent='Identity verified and authorized (TEST only).';el('profile').hidden=false;
+ }catch(_){el('status').textContent='Diagnostic: SERVER_RESPONSE_UNREADABLE. Check deployment or browser connection.';}
+ finally{busy=false;el('google').hidden=!el('profile').hidden;}
 }
-function start(){if(location.origin!=='https://bordamaxpereira.github.io'){el('status').textContent='Open this test on the authorized GitHub Pages origin.';return;}try{google.accounts.id.initialize({client_id:clientId,callback:receive,auto_select:false,ux_mode:'popup'});google.accounts.id.renderButton(el('google'),{theme:'outline',size:'large',text:'signin_with',shape:'rectangular'});el('status').textContent='Sign in to test your Google account.';}catch(e){el('status').textContent='Google Sign-In could not initialize.';}}
-el('logout').onclick=()=>{google.accounts.id.disableAutoSelect();el('name').textContent='';el('email').textContent='';el('profile').hidden=true;el('google').hidden=false;el('status').textContent='Signed out of this test. Your Google account remains signed in.';};
+function start(){if(location.origin!=='https://bordamaxpereira.github.io'){el('status').textContent='Open this test on the authorized GitHub Pages origin.';return;}try{google.accounts.id.initialize({client_id:clientId,callback:receive,auto_select:false,ux_mode:'popup'});google.accounts.id.renderButton(el('google'),{theme:'outline',size:'large',text:'signin_with',shape:'rectangular'});el('status').textContent='Sign in to test your Google account.';}catch(_){el('status').textContent='Google Sign-In could not initialize.';}}
+el('logout').onclick=()=>{google.accounts.id.disableAutoSelect();el('name').textContent='';el('permissions').textContent='';el('permissions').hidden=true;el('profile').hidden=true;el('google').hidden=false;el('status').textContent='Signed out of this test. Your Google account remains signed in.';};
 </script><script src="https://accounts.google.com/gsi/client" async onload="start()" onerror="document.getElementById('status').textContent='Google Sign-In failed to load. Check your connection.'"></script></body></html>
